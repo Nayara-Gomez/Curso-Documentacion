@@ -1,9 +1,12 @@
 package com.tuempresa.facturacion.modelo;
 
+import java.math.BigDecimal;
 import java.time.*;
 import java.util.Collection;
 import javax.persistence.*;
+import javax.validation.constraints.Digits;
 
+import com.tuempresa.facturacion.calculadores.CalculadorPorcentajeIVA;
 import com.tuempresa.facturacion.calculadores.CalculadorSiguienteNumeroParaAnyo;
 import org.openxava.annotations.*;
 import org.openxava.calculators.*;
@@ -45,7 +48,27 @@ abstract public class DocumentoComercial extends Identificable  {
     Cliente cliente;
 
     @ElementCollection
-    @ListProperties("producto.numero, producto.descripcion, cantidad")
-    Collection<Detalle> detalles;
+    @ListProperties(
+            "producto.numero, producto.descripcion, cantidad, precioPorUnidad, " +
+                    "importe+[" +
+                    "documentoComercial.porcentajeIVA," +
+                    "documentoComercial.iva," +
+                    "documentoComercial.importeTotal" +
+                    "]"
+    )
+    private Collection<Detalle> detalles;
 
+    @DefaultValueCalculator(CalculadorPorcentajeIVA.class)
+    @Digits(integer=2, fraction=0) // Para indicar su tamaño
+    BigDecimal porcentajeIVA;
+
+    @ReadOnly
+    @Money
+    @Calculation("sum(detalles.importe) * porcentajeIVA / 100")
+    BigDecimal iva;
+
+    @ReadOnly
+    @Money
+    @Calculation("sum(detalles.importe) + iva")
+    BigDecimal importeTotal;
 }
