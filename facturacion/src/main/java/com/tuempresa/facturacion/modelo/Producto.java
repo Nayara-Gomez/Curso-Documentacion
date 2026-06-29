@@ -1,6 +1,8 @@
 package com.tuempresa.facturacion.modelo;
 
 import javax.persistence.*;
+
+import com.tuempresa.facturacion.anotaciones.ISBN;
 import org.openxava.annotations.*;
 import lombok.*;
 
@@ -34,4 +36,7 @@ public class Producto {
     @ManyToOne(fetch=FetchType.LAZY)
     @DescriptionsList
     Autor autor;
+
+    @Column(length=13) @ISBN(buscar=false)
+    String isbn;
 }
