@@ -4,6 +4,8 @@ import java.util.*;
 import javax.persistence.*;
 import lombok.*;
 import org.openxava.annotations.CollectionView;
+import org.openxava.annotations.Hidden;
+import org.openxava.annotations.Tab;
 import org.openxava.annotations.View;
 
 @Entity @Getter @Setter
@@ -17,10 +19,17 @@ import org.openxava.annotations.View;
                         "detalles;" +
                         "observaciones"
 )
+
+@Tab(baseCondition = "${eliminado} = false") // Tab sin nombre, es el de por defecto
+@Tab(name="Eliminado", baseCondition = "${eliminado} = true") // Tab con nombre
 public class Factura extends DocumentoComercial {
 
     @OneToMany(mappedBy="factura")
     @CollectionView("SinClienteNiFactura") // Esta vista se usa para visualizar pedidos
     private Collection<Pedido> pedidos;
+
+    //@Hidden // No se mostrará por defecto en las vistas y los tabs
+    //@Column(columnDefinition="BOOLEAN DEFAULT FALSE") // Para llenar con falses en lugar de con nulos
+    //boolean eliminado;
 
 }
